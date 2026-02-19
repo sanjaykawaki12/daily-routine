@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Routine Tracker</title>
+
+    <link rel="stylesheet" href="dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- LEFT PANEL -->
+    <div class="left">
+
+        <h2>🍥 Ninja Missions</h2>
+
+        <div class="addBox">
+            <input id="taskInput" placeholder="Add mission...">
+            <button onclick="addTask()">Add</button>
+        </div>
+
+        <ul id="taskList"></ul>
+
+    </div>
+
+
+    <!-- RIGHT PANEL -->
+    <div class="right">
+
+        <div class="chartBox">
+            <h2>Daily Progress</h2>
+            <div class="chartWrapper">
+                <canvas id="dailyChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chartBox">
+            <h2>Weekly Progress</h2>
+            <div class="chartWrapper">
+                <canvas id="weeklyChart"></canvas>
+            </div>
+        </div>
+
+
+    </div>
+
+</div>
+
+
+<script>
+
+    /* ================= LOGIN CHECK ================= */
+
+    const userId = localStorage.getItem("userId");
+
+    if(!userId){
+        alert("Login first");
+        location="login.html";
+    }
+
+
+    /* ================= DOM ================= */
+
+    const taskInput = document.getElementById("taskInput");
+    const taskList  = document.getElementById("taskList");
+
+    const dailyCtx  = document.getElementById("dailyChart").getContext("2d");
+    const weeklyCtx = document.getElementById("weeklyChart").getContext("2d");
+
+    let dailyChart, weeklyChart;
+
+
+    /* ================= ADD TASK ================= */
+
+    function addTask(){
+
+    let title = taskInput.value.trim();
+    if(!title) return;
+
+    fetch("http://localhost:8080/api/tasks/add",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+    title:title,
+    userId:userId
+    })
+    })
+    .then(()=>{
+    taskInput.value="";
+    loadTasks();
+    });
+
+    }
+
+
+    /* ================= LOAD TASKS ================= */
+
+    function loadTasks(){
+
+    fetch(`http://localhost:8080/api/tasks/user/${userId}`)
+    .then(res=>res.json())
+    .then(tasks=>{
+
+    taskList.innerHTML="";
+
+    tasks.forEach(t=>{
+
+    taskList.innerHTML+=`
+    <li
+    class="${t.completed ? 'done' : ''}"
+    onclick="toggleTask(${t.id})">
+    🥷 ${t.title}
+    </li>`;
+
+    });
+
+    loadDailyChart(tasks);
+    loadWeeklyChart(tasks);
+
+    });
+
+    }
+
+
+    /* ================= TOGGLE DONE ================= */
+
+    function toggleTask(id){
+
+    fetch(`http://localhost:8080/api/tasks/toggle/${id}`,{
+    method:"PUT"
+    })
+    .then(()=>loadTasks());
+
+    }
+
+
+    /* ================= DAILY CHART ================= */
+
+    function loadDailyChart(tasks){
+
+let done = tasks.filter(t=>t.completed).length;
+let pending = tasks.length - done;
+
+if(dailyChart) dailyChart.destroy();
+
+dailyChart = new Chart(dailyCtx,{
+type:"doughnut",
+data:{
+labels:["Completed","Pending"],
+datasets:[{
+data:[done,pending],
+backgroundColor:["#ff9800","#333"]
+}]
+},
+options:{
+responsive:true,
+maintainAspectRatio:false   //  IMPORTANT
+}
+
+});
+
+}
+
+
+    /* ================= WEEKLY CHART ================= */
+function loadWeeklyChart(tasks){
+
+let days=[0,0,0,0,0,0,0];
+
+tasks.forEach(t=>{
+let d = new Date(t.createdAt || Date.now());
+days[d.getDay()]++;
+});
+
+if(weeklyChart) weeklyChart.destroy();
+
+weeklyChart = new Chart(weeklyCtx,{
+type:"bar",
+data:{
+labels:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],
+datasets:[{
+label:"Tasks",
+data:days,
+backgroundColor:"#ff9800"
+}]
+},
+options:{
+responsive:true,
+maintainAspectRatio:false   //  IMPORTANT
+}
+
+});
+
+}
+
+
+
+    loadTasks();
+
+</script>
+
+</body>
+</html>

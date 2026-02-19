@@ -1,0 +1,154 @@
+/* ===== RESET ===== */
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+/* ===== BACKGROUND ===== */
+
+body{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+
+background:
+linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,.8)),
+url("../image/eren.jpg");
+
+background-size:cover;
+background-position:center;
+}
+
+
+/* ===== GLASS LOGIN CARD ===== */
+
+.loginBox{
+width:350px;
+padding:40px;
+border-radius:20px;
+
+background:rgba(255,255,255,.08);
+backdrop-filter:blur(20px);
+
+border:1px solid rgba(255,255,255,.2);
+
+box-shadow:
+0 0 30px rgba(255,152,0,.3),
+inset 0 0 20px rgba(255,255,255,.05);
+
+color:white;
+text-align:center;
+
+animation:fadeIn .8s ease;
+}
+
+
+/* TITLE */
+
+.loginBox h2{
+margin-bottom:25px;
+color:#ff9800;
+text-shadow:0 0 15px orange;
+letter-spacing:1px;
+}
+
+
+/* ===== FLOATING INPUT ===== */
+
+.inputGroup{
+position:relative;
+margin-bottom:25px;
+}
+
+.inputGroup input{
+width:100%;
+padding:12px 10px;
+background:transparent;
+border:none;
+border-bottom:2px solid rgba(255,255,255,.3);
+color:white;
+font-size:15px;
+outline:none;
+transition:.3s;
+}
+
+.inputGroup label{
+position:absolute;
+left:10px;
+top:12px;
+color:rgba(255,255,255,.6);
+font-size:14px;
+pointer-events:none;
+transition:.3s;
+}
+
+.inputGroup input:focus{
+border-bottom:2px solid #ff9800;
+}
+
+.inputGroup input:focus + label,
+.inputGroup input:not(:placeholder-shown) + label{
+top:-8px;
+font-size:12px;
+color:#ff9800;
+}
+
+
+/* ===== BUTTON ===== */
+
+.loginBox button{
+width:100%;
+padding:12px;
+margin-top:10px;
+border:none;
+border-radius:30px;
+
+background:linear-gradient(45deg,#ff9800,#ff5722);
+color:white;
+font-weight:600;
+font-size:15px;
+
+cursor:pointer;
+transition:.3s;
+}
+
+.loginBox button:hover{
+transform:translateY(-2px);
+box-shadow:0 0 20px #ff5722;
+}
+
+
+/* ===== FOOTER LINK ===== */
+
+.loginBox p{
+margin-top:20px;
+font-size:14px;
+color:#ccc;
+}
+
+.loginBox a{
+color:#ff9800;
+text-decoration:none;
+}
+
+.loginBox a:hover{
+text-decoration:underline;
+}
+
+
+/* ===== ANIMATION ===== */
+
+@keyframes fadeIn{
+from{
+opacity:0;
+transform:translateY(20px);
+}
+to{
+opacity:1;
+transform:translateY(0);
+}
+}

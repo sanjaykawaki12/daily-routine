@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="overlay">
+
+    <div class="loginBox">
+
+        <h2>Login</h2>
+
+        <input id="username" placeholder="Username">
+        <input id="password" type="password" placeholder="Password">
+
+        <button onclick="login()">Log in</button>
+
+        <p onclick="location.href='signup.html'"
+           style="cursor:pointer;color:orange;">
+
+            Don't have account? Register
+
+        </p>
+
+    </div>
+
+</div>
+
+<script>
+
+    const username=document.getElementById("username");
+    const password=document.getElementById("password");
+
+    function login(){
+
+    fetch("http://localhost:8080/api/auth/login",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+    username:username.value,
+    password:password.value
+    })
+    })
+    .then(r=>r.json())
+    .then(u=>{
+
+    if(u && u.id){
+
+    localStorage.setItem("userId",u.id);
+    localStorage.setItem("username",u.username);
+
+    window.location.href="dashboard.html";
+
+    }else{
+    alert("Invalid login");
+    }
+
+    })
+    .catch(()=>{
+    alert("Server error");
+    });
+    }
+
+</script>
+
+
+</body>
+</html>
